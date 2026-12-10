@@ -1,0 +1,26 @@
+name: Push Issue Example
+run-name: ${{ github.actor }} pushed to ${{ github.ref_name }} (#${{ github.run_number }})
+on: push
+permissions:
+  issues: write
+jobs:
+  create-issue:
+    runs-on: ubuntu-latest
+
+    env:
+      GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+      ACTOR: ${{ github.actor }}
+      BRANCH: ${{ github.ref_name }}
+      SHA: ${{ github.sha }}
+      COMMIT_MSG: ${{ github.event.head_commit.message }}
+
+    steps:
+      - name: Create issue with GitHub CLI
+        run: |
+          gh api \
+            --method POST \
+            "repos/$GITHUB_REPOSITORY/issues" \
+            -f title="Push by $ACTOR on $BRANCH" \
+            -f body="Commit: $SHA
+          Message: $COMMIT_MSG" \
+            --jq '.html_url'
